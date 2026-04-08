@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Didáctica Interactiva - Colegio Escolaris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --naranja: #db6015;
+            --naranja-oscuro: #b84f0e;
+            --amarillo: #f7be00;
+            --amarillo-oscuro: #d4a300;
+            --azul-oscuro: #244b5a;
+            --rojo: #993921;
+            --azul-claro: #e0f2fe; /* Un poco más vibrante */
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, var(--azul-claro) 0%, #bae6fd 100%);
+            color: var(--azul-oscuro);
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #app-wrapper {
+            width: 100%;
+            max-width: 850px;
+            height: 90vh;
+            max-height: 650px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Barra de Progreso */
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--amarillo);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+
+        /* Contenedor Principal (Tarjeta) */
+        #app-container {
+            flex-grow: 1;
+            background: var(--blanco);
+            box-shadow: 0 20px 40px rgba(36, 75, 90, 0.15);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-top: 8px solid var(--naranja);
+        }
+
+        /* Slides y Animaciones */
+        .slide-container {
+            flex-grow: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px 50px;
+            box-sizing: border-box;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: white;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide-in-right { animation: slideInRight 0.5s forwards cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .slide-in-left { animation: slideInLeft 0.5s forwards cubic-bezier(0.25, 0.8, 0.25, 1); }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Controles de Navegación (Abajo) */
+        .nav-controls {
+            padding: 15px 30px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .nav-arrow {
+            background: var(--naranja);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            box-shadow: 0 6px 0 var(--naranja-oscuro);
+        }
+
+        .nav-arrow:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 var(--naranja-oscuro);
+        }
+
+        .nav-arrow:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--naranja-oscuro);
+        }
+
+        .nav-arrow:disabled {
+            background: #cbd5e1;
+            box-shadow: 0 6px 0 #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Tipografía y Elementos */
+        h1 { color: var(--azul-oscuro); font-weight: 800; font-size: 2.2rem; margin-bottom: 0.5rem; }
+        h2 { color: var(--naranja); font-weight: 800; font-size: 1.8rem; margin-bottom: 1rem; }
+        p { font-size: 1.15rem; line-height: 1.6; color: #475569; }
+
+        /* Botones 3D Estilo App */
+        .btn-3d {
+            background-color: var(--amarillo);
+            color: var(--azul-oscuro);
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            transition: all 0.1s;
+            margin: 8px;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 0 var(--amarillo-oscuro);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn-3d:hover { filter: brightness(1.05); }
+        .btn-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 var(--amarillo-oscuro);
+        }
+
+        .btn-3d.secondary {
+            background-color: white;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 6px 0 #94a3b8;
+        }
+
+        .btn-3d.secondary.selected {
+            background-color: var(--amarillo);
+            border-color: var(--amarillo-oscuro);
+            box-shadow: 0 6px 0 var(--amarillo-oscuro);
+        }
+
+        /* Componentes Específicos */
+        .badge {
+            display: inline-block;
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+
+        .info-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform 0.2s;
+        }
+        .info-card:hover { transform: scale(1.03); border-color: var(--naranja); }
+
+        /* Capa de Retroalimentación Glassmorphism */
+        .feedback-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            z-index: 200;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .feedback-box {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .text-correct { color: #16a34a; }
+        .text-incorrect { color: var(--rojo); }
+
+        /* Móvil */
+        @media (max-width: 600px) {
+            #app-wrapper { height: 100vh; max-height: none; max-width: none; border-radius: 0; }
+            #app-container { border-radius: 0; border-top: none; }
+            .slide { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            p { font-size: 1rem; }
+            .nav-arrow { width: 45px; height: 45px; border-radius: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+        <!-- Barra de Progreso Superior -->
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+
+        <div id="app-container">
+            <div class="slide-container" id="slides-wrapper">
+                
+                <!-- Slide 1: Portada -->
+                <div class="slide active" id="slide-1">
+                    <span class="badge">LECCIÓN 12 • COMUNICACIÓN Y LENGUAJE</span>
+                    <div class="text-7xl mb-4 animate-bounce">📚</div>
+                    <h1>Técnicas de Estudio</h1>
+                    <p class="mt-2 max-w-md">¡Hola! Hoy aprenderemos a organizar nuestra mente para aprender mejor y de forma divertida.</p>
+                    <p class="mt-6 text-sm font-bold uppercase" style="color: var(--naranja);">6° Primaria • Colegio Escolaris</p>
+                </div>
+
+                <!-- Slide 2: Objetivos -->
+                <div class="slide" id="slide-2">
+                    <h2>🎯 Nuestra Misión de Hoy</h2>
+                    <div class="info-card max-w-md w-full text-left mt-4">
+                        <div class="flex items-start mb-4">
+                            <div class="bg-orange-100 p-2 rounded-lg mr-4 text-xl">🔍</div>
+                            <p class="m-0 text-sm">Conocer herramientas para organizar la información rápidamente.</p>
+                        </div>
+                        <div class="flex items-start mb-4">
+                            <div class="bg-yellow-100 p-2 rounded-lg mr-4 text-xl">🖍️</div>
+                            <p class="m-0 text-sm">Aprender a subrayar las ideas más importantes.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-blue-100 p-2 rounded-lg mr-4 text-xl">🗺️</div>
+                            <p class="m-0 text-sm">Crear esquemas sencillos que faciliten el repaso.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Activación -->
+                <div class="slide" id="slide-3">
+                    <div class="text-6xl mb-4">🤔</div>
+                    <h2>¡Para reflexionar!</h2>
+                    <p class="max-w-md">¿Alguna vez has estudiado mucho pero sientes que se te olvida todo al momento del examen?</p>
+                    <div class="mt-8 flex flex-col items-center w-full gap-2">
+                        <button class="btn-3d w-full" onclick="showActivation('si')">¡Me pasa casi siempre!</button>
+                        <button class="btn-3d secondary w-full" onclick="showActivation('no')">Solo a veces me ocurre</button>
+                    </div>
+                    <div id="activation-feedback" class="mt-6 font-bold text-center w-full" style="color: var(--naranja); min-height: 24px;"></div>
+                </div>
+
+                <!-- Slide 4: Palabras clave -->
+                <div class="slide" id="slide-4">
+                    <h2>🔑 Palabras Clave</h2>
+                    <div class="card-grid mt-4">
+                        <div class="info-card">
+                            <h3 style="color: var(--naranja);" class="font-bold text-xl mb-2">Subrayado</h3>
+                            <p class="text-sm">Destacar lo verdaderamente importante de un texto usando colores.</p>
+                        </div>
+                        <div class="info-card">
+                            <h3 style="color: var(--amarillo-oscuro);" class="font-bold text-xl mb-2">Esquema</h3>
+                            <p class="text-sm">Dibujo o mapa visual que resume y conecta los temas.</p>
+                        </div>
+                        <div class="info-card" style="grid-column: 1 / -1;">
+                            <h3 style="color: var(--azul-oscuro);" class="font-bold text-xl mb-2">Síntesis</h3>
+                            <p class="text-sm">Explicar con tus propias palabras lo que acabas de leer y aprender.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5: Contenido principal -->
+                <div class="slide" id="slide-5">
+                    <h2>📘 El Método P.L.E.M.A.</h2>
+                    <p class="mb-6">Para estudiar con éxito, sigue estos 5 pasos mágicos:</p>
+                    <div class="flex flex-wrap justify-center gap-4 mt-2">
+                        <div class="flex flex-col items-center group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center font-bold text-2xl shadow-lg transition-transform group-hover:scale-110">P</div>
+                            <span class="text-xs mt-2 font-bold">Prelectura</span>
+                        </div>
+                        <div class="flex flex-col items-center group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-yellow-400 text-white flex items-center justify-center font-bold text-2xl shadow-lg transition-transform group-hover:scale-110">L</div>
+                            <span class="text-xs mt-2 font-bold">Lectura</span>
+                        </div>
+                        <div class="flex flex-col items-center group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-blue-500 text-white flex items-center justify-center font-bold text-2xl shadow-lg transition-transform group-hover:scale-110">E</div>
+                            <span class="text-xs mt-2 font-bold">Esquema</span>
+                        </div>
+                        <div class="flex flex-col items-center group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-red-500 text-white flex items-center justify-center font-bold text-2xl shadow-lg transition-transform group-hover:scale-110">M</div>
+                            <span class="text-xs mt-2 font-bold">Memoria</span>
+                        </div>
+                        <div class="flex flex-col items-center group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-green-500 text-white flex items-center justify-center font-bold text-2xl shadow-lg transition-transform group-hover:scale-110">A</div>
+                            <span class="text-xs mt-2 font-bold">Auto-eval</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 6: Exploración Visual -->
+                <div class="slide" id="slide-6">
+                    <h2>🔍 El Subrayado Correcto</h2>
+                    <p class="text-sm mb-4">Toca las partes del texto para ver qué debes subrayar:</p>
+                    <div class="info-card text-left max-w-lg w-full">
+                        <span class="cursor-pointer bg-gray-200 hover:bg-yellow-300 transition-colors p-1 rounded font-bold text-lg inline-block mb-2" onclick="showExploration('¡Excelente! El título principal siempre nos dice de qué tratará todo el tema.')">El Sistema Solar</span><br>
+                        <span class="text-sm text-gray-500 mb-2 inline-block">Los planetas interiores</span><br>
+                        <span class="cursor-pointer bg-gray-200 hover:bg-yellow-300 transition-colors p-1 rounded inline-block" onclick="showExploration('Muy bien. Las ideas principales suelen estar al inicio del párrafo y explican el concepto general.')">Mercurio, Venus, Tierra y Marte son planetas rocosos</span> ubicados cerca del sol. Se caracterizan por tener una superficie sólida...
+                    </div>
+                    <div id="exploration-text" class="mt-4 font-bold text-blue-600 min-h-[48px] bg-blue-50 p-3 rounded-lg w-full max-w-lg hidden"></div>
+                </div>
+
+                <!-- Slide 7: Actividad Comprensión -->
+                <div class="slide" id="slide-7">
+                    <h2>📝 Demuestra tu poder</h2>
+                    <p class="mb-6">¿Qué es lo <b>primero</b> que debes hacer al enfrentarte a un libro o texto nuevo?</p>
+                    <div class="flex flex-col items-center gap-3 w-full">
+                        <button class="btn-3d secondary w-full max-w-md" onclick="checkAnswer(false, '¡Casi! Pero antes de escribir un resumen, debes leer y entender.')">Hacer un resumen</button>
+                        <button class="btn-3d w-full max-w-md" onclick="checkAnswer(true, '¡Exacto! Una prelectura rápida (ver títulos, imágenes) te prepara para entender mejor.')">Dar un vistazo general (Prelectura)</button>
+                        <button class="btn-3d secondary w-full max-w-md" onclick="checkAnswer(false, '¡No! Tratar de memorizar sin entender no funciona a largo plazo.')">Empezar a memorizar todo</button>
+                    </div>
+                </div>
+
+                <!-- Slide 8: Juego Educativo -->
+                <div class="slide" id="slide-8">
+                    <h2>🎮 Ordena los Pasos</h2>
+                    <p class="text-sm mb-4">Toca los botones en el orden lógico para estudiar un texto:</p>
+                    <div id="game-container" class="flex flex-col items-center gap-3 w-full max-w-sm">
+                        <button class="btn-3d secondary" id="step-a" onclick="selectStep('a', 'Leer y comprender')">Leer y comprender</button>
+                        <button class="btn-3d secondary" id="step-b" onclick="selectStep('b', 'Subrayar ideas clave')">Subrayar ideas clave</button>
+                        <button class="btn-3d secondary" id="step-c" onclick="selectStep('c', 'Hacer un esquema')">Hacer un esquema</button>
+                    </div>
+                    <button class="bg-gray-800 text-white font-bold py-3 px-6 rounded-xl mt-6 active:scale-95 transition-transform" onclick="checkOrder()">Verificar Orden</button>
+                </div>
+
+                <!-- Slide 9: Aplicación Práctica -->
+                <div class="slide" id="slide-9">
+                    <h2>🏠 En la vida real...</h2>
+                    <p class="text-sm max-w-md mb-6">Tienes un examen mañana y el libro tiene 20 páginas. ¿Cuál estrategia eliges para estudiar más rápido y mejor?</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 w-full px-4">
+                        <div class="info-card flex flex-col items-center cursor-pointer flex-1" onclick="showAppFeedback(true)">
+                            <div class="text-4xl mb-2">🖍️</div>
+                            <p class="text-sm font-bold m-0">Leer, subrayar y hacer un mapa mental.</p>
+                        </div>
+                        <div class="info-card flex flex-col items-center cursor-pointer flex-1" onclick="showAppFeedback(false)">
+                            <div class="text-4xl mb-2">📖</div>
+                            <p class="text-sm font-bold m-0">Leer las 20 páginas 5 veces seguidas.</p>
+                        </div>
+                    </div>
+                    <div id="app-feedback" class="mt-6 font-bold min-h-[48px] text-center w-full px-4"></div>
+                </div>
+
+                <!-- Slide 10: Repaso Final -->
+                <div class="slide" id="slide-10">
+                    <h2>✅ Verdadero o Falso</h2>
+                    <p class="mb-6">Pon a prueba tu intuición:</p>
+                    <div class="info-card max-w-md w-full text-left">
+                        <p class="font-bold mb-4 text-center">¿El esquema debe contener TODO el texto copiado del libro?</p>
+                        <div class="flex justify-center gap-4">
+                            <button class="btn-3d w-32" style="background-color: #ef4444; color: white; box-shadow: 0 6px 0 #b91c1c;" onclick="checkAnswer(true, '¡Correcto! El esquema SOLO lleva las ideas y palabras clave. Si pones todo, es un resumen, no un esquema.')">FALSO</button>
+                            <button class="btn-3d w-32" style="background-color: #22c55e; color: white; box-shadow: 0 6px 0 #15803d;" onclick="checkAnswer(false, '¡Ups! Si copias todo el texto, tu cerebro se cansará igual al repasar. Usa solo palabras clave.')">VERDADERO</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 11: Metacognición -->
+                <div class="slide" id="slide-11">
+                    <h2>🤔 Mi aprendizaje</h2>
+                    <p class="mb-4">Tómate un respiro y piensa en esto:</p>
+                    <div class="bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg text-left max-w-md w-full shadow-sm">
+                        <ul class="list-disc pl-5 space-y-3 text-orange-900 font-semibold">
+                            <li>¿Cuál de estas técnicas voy a probar en mi próxima tarea?</li>
+                            <li>¿Qué fue lo que más me sorprendió aprender hoy?</li>
+                            <li>¿Siento más confianza para mi próximo examen?</li>
+                        </ul>
+                    </div>
+                    <p class="mt-6 text-sm text-gray-500 italic">¡Guarda estas respuestas en tu mente!</p>
+                </div>
+
+                <!-- Slide 12: Cierre -->
+                <div class="slide" id="slide-12">
+                    <div class="text-8xl mb-6 animate-bounce">🏆</div>
+                    <h2 class="text-4xl mb-2">¡Misión Cumplida!</h2>
+                    <p class="max-w-md">Has completado la guía de Técnicas de Estudio.</p>
+                    <p class="font-bold mt-2" style="color: var(--naranja);">¡Ahora tienes las herramientas de un estudiante experto!</p>
+                    <button class="btn-3d mt-8" onclick="resetAll()">Reiniciar Aventura</button>
+                </div>
+
+            </div>
+
+            <!-- Capa Global de Feedback -->
+            <div id="feedback-layer" class="feedback-overlay">
+                <div class="feedback-box">
+                    <div id="feedback-icon" class="text-7xl mb-4"></div>
+                    <h2 id="feedback-title" class="text-2xl font-bold mb-2"></h2>
+                    <p id="feedback-msg" class="mb-8 text-gray-600"></p>
+                    <button id="feedback-btn" class="btn-3d w-full">Continuar</button>
+                </div>
+            </div>
+
+            <!-- Controles Inferiores -->
+            <div class="nav-controls">
+                <button id="prevBtn" class="nav-arrow" onclick="changeSlide(-1)">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="text-gray-500 font-bold tracking-widest text-sm">
+                    <span id="slide-counter">1</span> / 12
+                </div>
+                <button id="nextBtn" class="nav-arrow" onclick="changeSlide(1)">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 12;
+        let selectedOrder = [];
+
+        function updateProgress() {
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('slide-counter').innerText = currentSlide;
+        }
+
+        function updateSlide(direction = 0) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(s => {
+                s.classList.remove('active', 'slide-in-right', 'slide-in-left');
+            });
+
+            const nextSlide = document.getElementById(`slide-${currentSlide}`);
+            nextSlide.classList.add('active');
+            
+            // Animación direccional
+            if (direction > 0) {
+                nextSlide.classList.add('slide-in-right');
+            } else if (direction < 0) {
+                nextSlide.classList.add('slide-in-left');
+            }
+            
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+            
+            updateProgress();
+            hideFeedback();
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            updateSlide(direction);
+        }
+
+        // Interacciones específicas
+        function showActivation(type) {
+            const div = document.getElementById('activation-feedback');
+            div.innerText = type === 'si' 
+                ? "¡No te preocupes! Hoy aprenderás trucos para retener la información a largo plazo." 
+                : "¡Excelente! Estas técnicas reforzarán tu habilidad natural.";
+        }
+
+        function showExploration(text) {
+            const div = document.getElementById('exploration-text');
+            div.innerText = text;
+            div.classList.remove('hidden');
+        }
+
+        // Lógica Juego Ordenar (Slide 8)
+        function selectStep(id, name) {
+            const btn = document.getElementById(`step-${id}`);
+            if (selectedOrder.includes(id)) {
+                selectedOrder = selectedOrder.filter(item => item !== id);
+                btn.classList.remove('selected');
+                btn.classList.add('secondary');
+                btn.innerText = name;
+            } else {
+                selectedOrder.push(id);
+                btn.classList.add('selected');
+                btn.classList.remove('secondary');
+                btn.innerText = `${selectedOrder.length}. ${name}`;
+            }
+        }
+
+        function checkOrder() {
+            if (selectedOrder.join('') === 'abc') {
+                showGlobalFeedback(true, "¡Perfecto!", "Ese es el orden lógico y correcto para un estudio efectivo.");
+            } else {
+                showGlobalFeedback(false, "¡Falta afinar!", "Recuerda: Primero leemos para entender, luego destacamos lo clave, y al final lo resumimos en un esquema.");
+                resetGame();
+            }
+        }
+
+        function resetGame() {
+            selectedOrder = [];
+            ['a', 'b', 'c'].forEach(id => {
+                const btn = document.getElementById(`step-${id}`);
+                btn.classList.remove('selected');
+                btn.classList.add('secondary');
+                
+                if(id==='a') btn.innerText = "Leer y comprender";
+                if(id==='b') btn.innerText = "Subrayar ideas clave";
+                if(id==='c') btn.innerText = "Hacer un esquema";
+            });
+        }
+
+        // Práctica (Slide 9)
+        function showAppFeedback(isCorrect) {
+            const div = document.getElementById('app-feedback');
+            if (isCorrect) {
+                div.innerHTML = "<span class='text-green-600'>¡Excelente decisión! Las técnicas activas ahorran tiempo y ayudan a tu cerebro a recordar más rápido.</span>";
+            } else {
+                div.innerHTML = "<span class='text-red-500'>Leer repetidamente es pasivo y te dará sueño. ¡Es mejor leer una vez y hacer un mapa mental!</span>";
+            }
+        }
+
+        // Sistema de Feedback Global
+        function showGlobalFeedback(isCorrect, title, message) {
+            const layer = document.getElementById('feedback-layer');
+            const icon = document.getElementById('feedback-icon');
+            const t = document.getElementById('feedback-title');
+            const m = document.getElementById('feedback-msg');
+            const b = document.getElementById('feedback-btn');
+
+            layer.style.display = 'flex';
+            
+            if (isCorrect) {
+                icon.innerText = '🌟';
+                t.className = 'text-2xl font-bold mb-2 text-correct';
+                b.innerText = "¡Siguiente!";
+                b.onclick = () => { hideFeedback(); changeSlide(1); };
+            } else {
+                icon.innerText = '😅';
+                t.className = 'text-2xl font-bold mb-2 text-incorrect';
+                b.innerText = "Intentar de nuevo";
+                b.onclick = () => { hideFeedback(); };
+            }
+            
+            t.innerText = title;
+            m.innerText = message;
+        }
+
+        function checkAnswer(isCorrect, message) {
+            if (isCorrect) {
+                showGlobalFeedback(true, "¡Muy bien!", message);
+            } else {
+                showGlobalFeedback(false, "¡Inténtalo otra vez!", message);
+            }
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-layer').style.display = 'none';
+        }
+
+        function resetAll() {
+            currentSlide = 1;
+            resetGame();
+            document.getElementById('activation-feedback').innerText = "";
+            document.getElementById('exploration-text').classList.add('hidden');
+            document.getElementById('app-feedback').innerHTML = "";
+            updateSlide(0);
+        }
+
+        // Iniciar
+        window.onload = () => updateSlide(0);
+    </script>
+</body>
+</html>
